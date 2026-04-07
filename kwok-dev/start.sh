@@ -1,0 +1,194 @@
+#!/usr/bin/env bash
+#
+# ODH Dashboard + KWOK Dev Environment
+#
+# Starts a fake Kubernetes API (via KWOK) and the ODH Dashboard against it.
+# No real cluster, no oc login, no configuration needed.
+#
+# Usage:
+#   ./kwok-dev/start.sh                              # auto-detects repo in parent dir
+#   ./kwok-dev/start.sh /path/to/odh-dashboard       # explicit repo path
+#
+# Stop with Ctrl+C -- it cleans up automatically.
+# Or use:  ./kwok-dev/stop.sh
+#
+set -euo pipefail
+
+# ── locate paths ──────────────────────────────────────────────────────────────
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+MANIFESTS_DIR="${SCRIPT_DIR}/manifests"
+PIDFILE="${SCRIPT_DIR}/.kwok-dev.pids"
+
+# Repo path: explicit arg, or parent of this script's directory
+REPO_DIR="${1:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
+
+if [[ ! -f "${REPO_DIR}/package.json" ]]; then
+  echo "ERROR: Cannot find odh-dashboard repo at: ${REPO_DIR}"
+  echo "Usage: $0 [/path/to/odh-dashboard]"
+  exit 1
+fi
+
+CLUSTER_NAME="odh-dashboard"
+KWOK_CONTEXT="kwok-${CLUSTER_NAME}"
+
+# ── colours ───────────────────────────────────────────────────────────────────
+
+RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; CYAN='\033[0;36m'; NC='\033[0m'
+info()  { echo -e "${GREEN}[kwok-dev]${NC} $*"; }
+warn()  { echo -e "${YELLOW}[kwok-dev]${NC} $*"; }
+error() { echo -e "${RED}[kwok-dev]${NC} $*"; }
+
+# ── pre-flight checks ────────────────────────────────────────────────────────
+
+info "Checking dependencies..."
+
+if ! command -v kwokctl &>/dev/null; then
+  error "kwokctl is not installed."
+  echo ""
+  echo "  Install via Homebrew:  brew install kwok"
+  echo "  Or see: https://kwok.sigs.k8s.io/docs/user/installation/"
+  echo ""
+  exit 1
+fi
+
+if command -v kubectl &>/dev/null; then
+  KUBECTL=kubectl
+elif command -v oc &>/dev/null; then
+  KUBECTL=oc
+else
+  error "Neither kubectl nor oc is installed."
+  echo "  Install via Homebrew:  brew install kubectl"
+  exit 1
+fi
+
+if ! command -v node &>/dev/null; then
+  error "Node.js is not installed (required >= 22)."
+  exit 1
+fi
+
+if ! command -v npm &>/dev/null; then
+  error "npm is not installed."
+  exit 1
+fi
+
+info "Dependencies OK  (kwokctl, ${KUBECTL}, node $(node -v), npm)"
+
+# ── create KWOK cluster ──────────────────────────────────────────────────────
+
+if kwokctl get clusters 2>/dev/null | grep -q "^${CLUSTER_NAME}$"; then
+  info "KWOK cluster '${CLUSTER_NAME}' already exists -- reusing."
+else
+  info "Creating KWOK cluster '${CLUSTER_NAME}'..."
+  kwokctl create cluster --name="${CLUSTER_NAME}" --wait=120s 2>&1 | while IFS= read -r line; do
+    echo -e "  ${CYAN}${line}${NC}"
+  done
+  info "Cluster created."
+fi
+
+$KUBECTL config use-context "${KWOK_CONTEXT}" >/dev/null 2>&1
+info "Kubernetes context: ${KWOK_CONTEXT}"
+
+# ── apply CRDs ────────────────────────────────────────────────────────────────
+
+info "Applying CRDs..."
+for f in "${MANIFESTS_DIR}/crds/"*.yaml; do
+  $KUBECTL apply -f "$f" 2>&1 | grep -v "^$" | while IFS= read -r line; do
+    echo "  ${line}"
+  done || true
+done
+
+info "Waiting for CRDs to become established..."
+sleep 3
+
+# ── apply seed resources ──────────────────────────────────────────────────────
+
+info "Applying seed resources..."
+for f in "${MANIFESTS_DIR}/seeds/"*.yaml; do
+  $KUBECTL apply -f "$f" 2>&1 | grep -v "^$" | while IFS= read -r line; do
+    echo "  ${line}"
+  done || true
+done
+
+info "KWOK cluster is ready."
+
+# ── npm install if needed ─────────────────────────────────────────────────────
+
+if [[ ! -d "${REPO_DIR}/node_modules" ]]; then
+  info "Running npm install (first time)..."
+  (cd "${REPO_DIR}" && npm install)
+fi
+
+# ── cleanup handler ───────────────────────────────────────────────────────────
+
+BACKEND_PID=""
+FRONTEND_PID=""
+
+cleanup() {
+  echo ""
+  info "Shutting down..."
+
+  if [[ -n "${FRONTEND_PID}" ]] && kill -0 "${FRONTEND_PID}" 2>/dev/null; then
+    kill -TERM "${FRONTEND_PID}" 2>/dev/null
+    wait "${FRONTEND_PID}" 2>/dev/null || true
+  fi
+
+  if [[ -n "${BACKEND_PID}" ]] && kill -0 "${BACKEND_PID}" 2>/dev/null; then
+    kill -TERM "${BACKEND_PID}" 2>/dev/null
+    wait "${BACKEND_PID}" 2>/dev/null || true
+  fi
+
+  # Kill any remaining processes on the ports
+  lsof -ti:4010 2>/dev/null | xargs kill -9 2>/dev/null || true
+  lsof -ti:4000 2>/dev/null | xargs kill -9 2>/dev/null || true
+
+  rm -f "${PIDFILE}"
+  info "Dashboard stopped."
+  info "KWOK cluster '${CLUSTER_NAME}' is still running."
+  info "To delete it:  ./kwok-dev/stop.sh"
+}
+
+trap cleanup EXIT INT TERM
+
+# ── start backend ─────────────────────────────────────────────────────────────
+
+info "Starting backend on port 4000..."
+
+export OC_PROJECT=opendatahub
+export APP_ENV=development
+export NODE_ENV=development
+export BACKEND_PORT=4000
+export NODE_TLS_REJECT_UNAUTHORIZED=0
+
+(cd "${REPO_DIR}/backend" && npm run start:dev 2>&1 | sed 's/^/[backend]  /') &
+BACKEND_PID=$!
+
+# ── start frontend ────────────────────────────────────────────────────────────
+
+info "Starting frontend on port 4010..."
+
+export FRONTEND_PORT=4010
+
+(cd "${REPO_DIR}/frontend" && npm run start:dev 2>&1 | sed 's/^/[frontend] /') &
+FRONTEND_PID=$!
+
+# Save PIDs for stop.sh
+echo "${BACKEND_PID} ${FRONTEND_PID} ${CLUSTER_NAME}" > "${PIDFILE}"
+
+# ── wait ──────────────────────────────────────────────────────────────────────
+
+echo ""
+echo -e "${GREEN}============================================${NC}"
+echo -e "${GREEN}  ODH Dashboard + KWOK Dev Environment${NC}"
+echo -e "${GREEN}============================================${NC}"
+echo ""
+echo -e "  Dashboard:  ${CYAN}http://localhost:4010${NC}"
+echo -e "  Backend:    ${CYAN}http://localhost:4000${NC}"
+echo -e "  K8s API:    via KWOK cluster '${CLUSTER_NAME}'"
+echo -e "  Namespace:  opendatahub"
+echo ""
+echo -e "  Press ${YELLOW}Ctrl+C${NC} to stop the dashboard."
+echo -e "  Run ${YELLOW}./kwok-dev/stop.sh${NC} to also delete the KWOK cluster."
+echo ""
+
+wait

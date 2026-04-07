@@ -1,0 +1,15 @@
+# Fake OpenShift Project resources that mirror the namespaces
+apiVersion: project.openshift.io/v1
+kind: Project
+metadata:
+  name: opendatahub
+  labels:
+    opendatahub.io/dashboard: "true"
+    kubernetes.io/metadata.name: opendatahub
+---
+apiVersion: project.openshift.io/v1
+kind: Project
+metadata:
+  name: default
+  labels:
+    kubernetes.io/metadata.name: default
