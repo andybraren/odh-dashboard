@@ -1,0 +1,35 @@
+apiVersion: datasciencecluster.opendatahub.io/v2
+kind: DataScienceCluster
+metadata:
+  name: default-dsc
+spec:
+  components:
+    codeflare:
+      managementState: Managed
+    dashboard:
+      managementState: Managed
+    datasciencepipelines:
+      managementState: Managed
+    kserve:
+      managementState: Managed
+    modelmeshserving:
+      managementState: Managed
+    ray:
+      managementState: Managed
+    workbenches:
+      managementState: Managed
+status:
+  phase: Ready
+  conditions:
+    - type: Available
+      status: "True"
+      reason: Available
+      message: DataScienceCluster is available
+  installedComponents:
+    dashboard: true
+    workbenches: true
+    datasciencepipelines: true
+    kserve: true
+    modelmeshserving: true
+    ray: true
+    codeflare: true

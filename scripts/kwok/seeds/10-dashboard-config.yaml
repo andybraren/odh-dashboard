@@ -1,0 +1,47 @@
+apiVersion: opendatahub.io/v1alpha
+kind: OdhDashboardConfig
+metadata:
+  name: odh-dashboard-config
+  namespace: opendatahub
+  labels:
+    opendatahub.io/dashboard: "true"
+spec:
+  dashboardConfig:
+    enablement: true
+    disableInfo: false
+    disableSupport: false
+    disableClusterManager: false
+    disableTracking: true
+    disableBYONImageStream: false
+    disableISVBadges: false
+    disableAppLauncher: false
+    disableUserManagement: false
+    disableHome: false
+    disableProjects: false
+    disableModelServing: false
+    disableProjectScoped: false
+    disableProjectSharing: false
+    disableCustomServingRuntimes: false
+    disableTrustyBiasMetrics: false
+    disablePerformanceMetrics: false
+    disablePipelines: false
+    disableKServe: false
+    disableKServeAuth: false
+    disableKServeMetrics: false
+    disableKServeRaw: false
+    disableDistributedWorkloads: false
+    disableModelCatalog: false
+    disableModelRegistry: false
+    disableModelRegistrySecureDB: false
+    disableServingRuntimeParams: false
+    disableConnectionTypes: false
+    disableStorageClasses: false
+    disableNIMModelServing: false
+    disableAdminConnectionTypes: false
+    disableFeatureStore: false
+    disableFineTuning: true
+    disableKueue: true
+    disableLMEval: true
+  notebookController:
+    enabled: true
+  templateOrder: []

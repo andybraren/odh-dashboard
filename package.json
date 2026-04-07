@@ -69,7 +69,10 @@
     "postinstall": "turbo run install:module --ui=stream",
     "test-e2e:dev": "concurrently --hide=0 -k -s first \"turbo run start:dev\" \"turbo run start:dev:wait && npm run test:cypress:e2e --prefix frontend\"",
     "start:dev": "turbo run start:dev",
-    "start:dev:ext": "turbo run start:dev:ext"
+    "start:dev:ext": "turbo run start:dev:ext",
+    "kwok:setup": "./scripts/kwok-setup.sh",
+    "kwok:teardown": "./scripts/kwok-teardown.sh",
+    "kwok:dev": "npm run kwok:setup && cross-env OC_PROJECT=opendatahub run-p -l dev:backend dev:frontend"
   },
   "dependencies": {
     "@kubernetes/client-node": "^0.12.2",

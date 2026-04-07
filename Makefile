@@ -84,6 +84,18 @@ undeploy:
 
 ##################################
 
+# KWOK - local fake Kubernetes API
+
+.PHONY: kwok-setup
+kwok-setup:
+	./scripts/kwok-setup.sh
+
+.PHONY: kwok-teardown
+kwok-teardown:
+	./scripts/kwok-teardown.sh
+
+##################################
+
 .PHONY: port-forward
 port-forward:
 ifdef NAMESPACE
