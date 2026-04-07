@@ -18,7 +18,6 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MANIFESTS_DIR="${SCRIPT_DIR}/manifests"
-PIDFILE="${SCRIPT_DIR}/.kwok-dev.pids"
 
 # Repo path: explicit arg, or parent of this script's directory
 REPO_DIR="${1:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
@@ -142,7 +141,6 @@ cleanup() {
   lsof -ti:4010 2>/dev/null | xargs kill -9 2>/dev/null || true
   lsof -ti:4000 2>/dev/null | xargs kill -9 2>/dev/null || true
 
-  rm -f "${PIDFILE}"
   info "Dashboard stopped."
   info "KWOK cluster '${CLUSTER_NAME}' is still running."
   info "To delete it:  ./kwok-dev/stop.sh"
@@ -171,9 +169,6 @@ export FRONTEND_PORT=4010
 
 (cd "${REPO_DIR}/frontend" && npm run start:dev 2>&1 | sed 's/^/[frontend] /') &
 FRONTEND_PID=$!
-
-# Save PIDs for stop.sh
-echo "${BACKEND_PID} ${FRONTEND_PID} ${CLUSTER_NAME}" > "${PIDFILE}"
 
 # ── wait ──────────────────────────────────────────────────────────────────────
 

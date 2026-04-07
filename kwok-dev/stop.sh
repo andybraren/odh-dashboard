@@ -8,8 +8,6 @@
 #
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PIDFILE="${SCRIPT_DIR}/.kwok-dev.pids"
 KEEP_CLUSTER=false
 
 if [[ "${1:-}" == "--keep" ]]; then
@@ -24,25 +22,10 @@ CLUSTER_NAME="odh-dashboard"
 
 # ── stop dashboard processes ──────────────────────────────────────────────────
 
-if [[ -f "${PIDFILE}" ]]; then
-  read -r BACKEND_PID FRONTEND_PID SAVED_CLUSTER <"${PIDFILE}" 2>/dev/null || true
-  CLUSTER_NAME="${SAVED_CLUSTER:-${CLUSTER_NAME}}"
-
-  for pid in ${FRONTEND_PID:-} ${BACKEND_PID:-}; do
-    if [[ -n "${pid}" ]] && kill -0 "${pid}" 2>/dev/null; then
-      info "Stopping process ${pid}..."
-      kill -TERM "${pid}" 2>/dev/null || true
-    fi
-  done
-
-  rm -f "${PIDFILE}"
-fi
-
-# Kill any remaining processes on dashboard ports
 for port in 4010 4000; do
   pids=$(lsof -ti:${port} 2>/dev/null || true)
   if [[ -n "${pids}" ]]; then
-    info "Killing remaining processes on port ${port}..."
+    info "Stopping processes on port ${port}..."
     echo "${pids}" | xargs kill -9 2>/dev/null || true
   fi
 done
