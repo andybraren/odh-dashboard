@@ -111,6 +111,16 @@ done
 
 info "KWOK cluster is ready."
 
+# ── ProjectRequest controller ─────────────────────────────────────────────────
+# On real OpenShift, creating a ProjectRequest is a virtual API that triggers
+# Namespace + Project creation as a side effect. Our CRD stub just stores the
+# object. This Node.js controller uses a persistent API watch connection to
+# react within milliseconds and create the Namespace + Project before the
+# dashboard's follow-up HTTP call arrives.
+
+NODE_PATH="${REPO_DIR}/node_modules" node "${SCRIPT_DIR}/projectrequest-controller.js" &
+PR_WATCHER_PID=$!
+
 # ── npm install if needed ─────────────────────────────────────────────────────
 
 if [[ ! -d "${REPO_DIR}/node_modules" ]]; then
@@ -127,15 +137,13 @@ cleanup() {
   echo ""
   info "Shutting down..."
 
-  if [[ -n "${FRONTEND_PID}" ]] && kill -0 "${FRONTEND_PID}" 2>/dev/null; then
-    kill -TERM "${FRONTEND_PID}" 2>/dev/null
-    wait "${FRONTEND_PID}" 2>/dev/null || true
-  fi
-
-  if [[ -n "${BACKEND_PID}" ]] && kill -0 "${BACKEND_PID}" 2>/dev/null; then
-    kill -TERM "${BACKEND_PID}" 2>/dev/null
-    wait "${BACKEND_PID}" 2>/dev/null || true
-  fi
+  for pid_var in PR_WATCHER_PID FRONTEND_PID BACKEND_PID; do
+    pid="${!pid_var}"
+    if [[ -n "${pid}" ]] && kill -0 "${pid}" 2>/dev/null; then
+      kill -TERM "${pid}" 2>/dev/null
+      wait "${pid}" 2>/dev/null || true
+    fi
+  done
 
   # Kill any remaining processes on the ports
   lsof -ti:4010 2>/dev/null | xargs kill -9 2>/dev/null || true

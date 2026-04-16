@@ -1,4 +1,6 @@
-# Fake OpenShift Project resources that mirror the namespaces
+# Fake OpenShift Project resources that mirror the namespaces.
+# The opendatahub.io/dashboard label is required for projects to appear in
+# the "A.I. projects" filter (the default view on the Data Science Projects page).
 apiVersion: project.openshift.io/v1
 kind: Project
 metadata:
@@ -6,10 +8,3 @@ metadata:
   labels:
     opendatahub.io/dashboard: "true"
     kubernetes.io/metadata.name: opendatahub
----
-apiVersion: project.openshift.io/v1
-kind: Project
-metadata:
-  name: default
-  labels:
-    kubernetes.io/metadata.name: default
