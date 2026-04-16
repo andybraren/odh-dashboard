@@ -20,10 +20,11 @@ import {
   Flex,
   FlexItem,
 } from '@patternfly/react-core';
-import { WidgetKind, WidgetStatusPhase } from '#~/k8sTypes';
+import { WidgetStatusPhase } from '#~/k8sTypes';
 import ApplicationsPage from '#~/pages/ApplicationsPage';
+import { useDashboardNamespace } from '#~/redux/selectors';
+import { useWatchWidgets } from '#~/utilities/useWatchWidgets';
 import { CATEGORY_LABELS, WidgetDetailsTab } from './const';
-import { mockWidgets } from './mockWidgets';
 
 const statusColorMap: Record<WidgetStatusPhase, 'green' | 'blue' | 'red' | 'orange'> = {
   Ready: 'green',
@@ -35,13 +36,31 @@ const statusColorMap: Record<WidgetStatusPhase, 'green' | 'blue' | 'red' | 'oran
 const WidgetDetails: React.FC = () => {
   const { widgetName } = useParams<{ widgetName: string }>();
   const navigate = useNavigate();
+  const { dashboardNamespace } = useDashboardNamespace();
+  const [widgets, loaded, loadError] = useWatchWidgets(dashboardNamespace);
   const [activeTab, setActiveTab] = React.useState<string>(WidgetDetailsTab.DETAILS);
 
-  const widget: WidgetKind | undefined = mockWidgets.find((w) => w.metadata.name === widgetName);
+  const widget = React.useMemo(
+    () => widgets.find((w) => w.metadata.name === widgetName),
+    [widgets, widgetName],
+  );
 
-  if (!widget) {
-    navigate('/widgets');
-    return null;
+  React.useEffect(() => {
+    if (loaded && !loadError && !widget) {
+      navigate('/widgets');
+    }
+  }, [loaded, loadError, widget, navigate]);
+
+  if (!loaded || !widget) {
+    return (
+      <ApplicationsPage
+        title="Widget details"
+        loaded={loaded}
+        empty={false}
+        loadError={loadError}
+        errorMessage="Unable to load widget."
+      />
+    );
   }
 
   const yamlContent = JSON.stringify(widget, null, 2);

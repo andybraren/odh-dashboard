@@ -18,6 +18,16 @@ spec:
       managementState: Managed
     workbenches:
       managementState: Managed
+    llamastack:
+      managementState: Managed
+    modelregistry:
+      managementState: Managed
+    kueue:
+      managementState: Managed
+    trainingoperator:
+      managementState: Managed
+    trainer:
+      managementState: Managed
 status:
   phase: Ready
   conditions:
@@ -25,6 +35,31 @@ status:
       status: "True"
       reason: Available
       message: DataScienceCluster is available
+  components:
+    dashboard:
+      managementState: Managed
+    workbenches:
+      managementState: Managed
+    aipipelines:
+      managementState: Managed
+    kserve:
+      managementState: Managed
+    modelmeshserving:
+      managementState: Managed
+    ray:
+      managementState: Managed
+    codeflare:
+      managementState: Managed
+    llamastackoperator:
+      managementState: Managed
+    modelregistry:
+      managementState: Managed
+    kueue:
+      managementState: Managed
+    trainingoperator:
+      managementState: Managed
+    trainer:
+      managementState: Managed
   installedComponents:
     dashboard: true
     workbenches: true

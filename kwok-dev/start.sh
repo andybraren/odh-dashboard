@@ -71,7 +71,12 @@ if ! command -v npm &>/dev/null; then
   exit 1
 fi
 
-info "Dependencies OK  (kwokctl, ${KUBECTL}, node $(node -v), npm)"
+HAS_GO=false
+if command -v go &>/dev/null; then
+  HAS_GO=true
+fi
+
+info "Dependencies OK  (kwokctl, ${KUBECTL}, node $(node -v), npm${HAS_GO:+, go $(go version | awk '{print $3}')})"
 
 # ── create KWOK cluster ──────────────────────────────────────────────────────
 
@@ -128,17 +133,31 @@ if [[ ! -d "${REPO_DIR}/node_modules" ]]; then
   (cd "${REPO_DIR}" && npm install)
 fi
 
+if [[ ! -d "${REPO_DIR}/packages/gen-ai/frontend/node_modules" ]]; then
+  info "Installing gen-ai frontend dependencies..."
+  (cd "${REPO_DIR}/packages/gen-ai" && npm run install:module)
+fi
+
 # ── cleanup handler ───────────────────────────────────────────────────────────
 
 BACKEND_PID=""
 FRONTEND_PID=""
+BFF_PID=""
+MF_PIDS=()
 
 cleanup() {
   echo ""
   info "Shutting down..."
 
-  for pid_var in PR_WATCHER_PID FRONTEND_PID BACKEND_PID; do
+  for pid_var in PR_WATCHER_PID FRONTEND_PID BACKEND_PID BFF_PID; do
     pid="${!pid_var}"
+    if [[ -n "${pid}" ]] && kill -0 "${pid}" 2>/dev/null; then
+      kill -TERM "${pid}" 2>/dev/null
+      wait "${pid}" 2>/dev/null || true
+    fi
+  done
+
+  for pid in "${MF_PIDS[@]}"; do
     if [[ -n "${pid}" ]] && kill -0 "${pid}" 2>/dev/null; then
       kill -TERM "${pid}" 2>/dev/null
       wait "${pid}" 2>/dev/null || true
@@ -148,6 +167,8 @@ cleanup() {
   # Kill any remaining processes on the ports
   lsof -ti:4010 2>/dev/null | xargs kill -9 2>/dev/null || true
   lsof -ti:4000 2>/dev/null | xargs kill -9 2>/dev/null || true
+  lsof -ti:9102 2>/dev/null | xargs kill -9 2>/dev/null || true
+  lsof -ti:8080 2>/dev/null | xargs kill -9 2>/dev/null || true
 
   info "Dashboard stopped."
   info "KWOK cluster '${CLUSTER_NAME}' is still running."
@@ -178,6 +199,54 @@ export FRONTEND_PORT=4010
 (cd "${REPO_DIR}/frontend" && npm run start:dev 2>&1 | sed 's/^/[frontend] /') &
 FRONTEND_PID=$!
 
+# ── start Module Federation remotes ──────────────────────────────────────────
+
+MF_REMOTE_INFO=""
+
+start_mf_remote() {
+  local name="$1" port="$2" dir="$3"
+  if [[ -d "${REPO_DIR}/${dir}" ]]; then
+    info "Starting MF remote '${name}' on port ${port}..."
+    (cd "${REPO_DIR}/${dir}" && DEPLOYMENT_MODE=federated PORT="${port}" npm run start:dev 2>&1 | sed "s/^/[${name}] /") &
+    MF_PIDS+=($!)
+    MF_REMOTE_INFO="${MF_REMOTE_INFO}\n  ${name}:      ${CYAN}http://localhost:${port}${NC}"
+  else
+    warn "MF remote '${name}' directory not found: ${dir}"
+  fi
+}
+
+start_mf_remote "gen-ai" 9102 "packages/gen-ai/frontend"
+
+# ── start Gen AI BFF (Go backend) ────────────────────────────────────────────
+
+BFF_INFO=""
+
+if [[ "${HAS_GO}" == true ]] && [[ -d "${REPO_DIR}/packages/gen-ai/bff" ]]; then
+  info "Starting Gen AI BFF on port 8080 (mock mode)..."
+  (cd "${REPO_DIR}/packages/gen-ai/bff" && \
+    make run \
+      PORT=8080 \
+      LOG_LEVEL=info \
+      MOCK_LS_CLIENT=true \
+      MOCK_K8S_CLIENT=true \
+      MOCK_MCP_CLIENT=true \
+      MOCK_MAAS_CLIENT=true \
+      MOCK_MLFLOW_CLIENT=true \
+      LLAMA_STACK_URL="" \
+      MAAS_URL="" \
+      MLFLOW_URL="" \
+      DISTRIBUTION_NAME="rh-dev" \
+    2>&1 | sed 's/^/[gen-ai-bff] /') &
+  BFF_PID=$!
+  BFF_INFO="\n  gen-ai BFF:  ${CYAN}http://localhost:8080${NC}  (mock mode)"
+else
+  if [[ "${HAS_GO}" != true ]]; then
+    warn "Go is not installed -- skipping Gen AI BFF."
+    warn "  Install via Homebrew:  brew install go"
+  fi
+  BFF_INFO="\n  gen-ai BFF:  ${YELLOW}not running${NC} (Go not installed)"
+fi
+
 # ── wait ──────────────────────────────────────────────────────────────────────
 
 echo ""
@@ -189,6 +258,12 @@ echo -e "  Dashboard:  ${CYAN}http://localhost:4010${NC}"
 echo -e "  Backend:    ${CYAN}http://localhost:4000${NC}"
 echo -e "  K8s API:    via KWOK cluster '${CLUSTER_NAME}'"
 echo -e "  Namespace:  opendatahub"
+if [[ -n "${MF_REMOTE_INFO}" ]]; then
+  echo ""
+  echo -e "  Module Federation remotes:"
+  echo -e "${MF_REMOTE_INFO}"
+  echo -e "${BFF_INFO}"
+fi
 echo ""
 echo -e "  Press ${YELLOW}Ctrl+C${NC} to stop the dashboard."
 echo -e "  Run ${YELLOW}./kwok-dev/stop.sh${NC} to also delete the KWOK cluster."

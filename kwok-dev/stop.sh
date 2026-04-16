@@ -22,7 +22,7 @@ CLUSTER_NAME="odh-dashboard"
 
 # ── stop dashboard processes ──────────────────────────────────────────────────
 
-for port in 4010 4000; do
+for port in 4010 4000 9102 8080; do
   pids=$(lsof -ti:${port} 2>/dev/null || true)
   if [[ -n "${pids}" ]]; then
     info "Stopping processes on port ${port}..."

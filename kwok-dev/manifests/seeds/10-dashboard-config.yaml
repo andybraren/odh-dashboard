@@ -42,6 +42,13 @@ spec:
     disableFineTuning: true
     disableKueue: true
     disableLMEval: true
+    # Gen AI Studio & related features
+    genAiStudio: true
+    modelAsService: true
+    aiAssetCustomEndpoints: true
+    externalVectorStores: true
+    promptManagement: true
+    mcpCatalog: true
   notebookController:
     enabled: true
   templateOrder: []
