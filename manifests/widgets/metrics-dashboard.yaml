@@ -1,0 +1,35 @@
+apiVersion: dashboard.example.io/v1alpha1
+kind: Widget
+metadata:
+  name: metrics-dashboard
+  namespace: odh-dashboard
+  labels:
+    opendatahub.io/dashboard: 'true'
+  annotations:
+    opendatahub.io/display-name: Metrics Dashboard
+    opendatahub.io/description: Real-time metrics visualization for model performance and system health
+    opendatahub.io/modified-date: '2026-04-10T14:30:00Z'
+  creationTimestamp: '2026-03-15T09:00:00Z'
+spec:
+  displayName: Metrics Dashboard
+  description: Real-time metrics visualization for model performance and system health. Supports custom Prometheus queries and Grafana-compatible panels.
+  category: visualization
+  version: 2.1.0
+  provider: OpenDataHub
+  icon: ChartAreaIcon
+  enabled: true
+  config:
+    refreshInterval: 30
+    maxRetries: 3
+    timeout: 10s
+    endpoint: https://prometheus.example.com/api/v1
+    format: json
+  tags:
+    - metrics
+    - monitoring
+    - prometheus
+    - visualization
+status:
+  phase: Ready
+  message: All systems operational
+  lastUpdated: '2026-04-16T08:00:00Z'

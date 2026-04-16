@@ -1761,3 +1761,45 @@ export type FeatureStoreKind = K8sResourceCommon & {
     serviceHostnames?: Record<string, string>;
   };
 };
+
+export type WidgetCategory = 'visualization' | 'data-processing' | 'monitoring' | 'integration';
+
+export type WidgetConfigFormat = 'json' | 'csv' | 'parquet' | 'table';
+
+export type WidgetStatusPhase = 'Ready' | 'Pending' | 'Error' | 'Degraded';
+
+export type WidgetKind = K8sResourceCommon & {
+  metadata: {
+    name: string;
+    namespace: string;
+    annotations?: DisplayNameAnnotations & {
+      'opendatahub.io/modified-date'?: string;
+    };
+    labels?: {
+      'opendatahub.io/dashboard'?: string;
+    };
+    creationTimestamp?: string;
+  };
+  spec: {
+    displayName: string;
+    description: string;
+    category: WidgetCategory;
+    version: string;
+    provider: string;
+    icon: string;
+    enabled: boolean;
+    config: {
+      refreshInterval: number;
+      maxRetries: number;
+      timeout: string;
+      endpoint: string;
+      format: WidgetConfigFormat;
+    };
+    tags: string[];
+  };
+  status?: {
+    phase: WidgetStatusPhase;
+    message: string;
+    lastUpdated: string;
+  };
+};

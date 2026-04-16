@@ -39,6 +39,17 @@ const extensions: (NavExtension | TabRoutePageExtension)[] = [
   },
 
   {
+    type: 'app.navigation/href',
+    properties: {
+      id: 'widgets',
+      title: 'Widgets',
+      href: '/widgets',
+      path: '/widgets/*',
+      group: '2a_widgets',
+    },
+  },
+
+  {
     type: 'app.navigation/section',
     properties: {
       id: 'ai-hub',

@@ -1,0 +1,35 @@
+apiVersion: dashboard.example.io/v1alpha1
+kind: Widget
+metadata:
+  name: data-transformer
+  namespace: odh-dashboard
+  labels:
+    opendatahub.io/dashboard: 'true'
+  annotations:
+    opendatahub.io/display-name: Data Transformer
+    opendatahub.io/description: ETL pipeline widget for transforming datasets between formats
+    opendatahub.io/modified-date: '2026-04-12T10:15:00Z'
+  creationTimestamp: '2026-02-20T11:30:00Z'
+spec:
+  displayName: Data Transformer
+  description: ETL pipeline widget for transforming datasets between formats. Supports batch and streaming modes with configurable parallelism.
+  category: data-processing
+  version: 1.4.2
+  provider: Red Hat
+  icon: CubesIcon
+  enabled: true
+  config:
+    refreshInterval: 60
+    maxRetries: 5
+    timeout: 30s
+    endpoint: https://data-pipeline.example.com/api
+    format: parquet
+  tags:
+    - etl
+    - data-processing
+    - pipeline
+    - transformation
+status:
+  phase: Ready
+  message: Pipeline healthy, 3 active jobs
+  lastUpdated: '2026-04-16T07:45:00Z'

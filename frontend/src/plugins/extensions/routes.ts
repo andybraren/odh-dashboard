@@ -96,6 +96,13 @@ const extensions: RouteExtension[] = [
   {
     type: 'app.route',
     properties: {
+      path: '/widgets/*',
+      component: () => import('#~/pages/widgets/WidgetsRoutes'),
+    },
+  },
+  {
+    type: 'app.route',
+    properties: {
       path: '/notebook-controller/*',
       component: () => import('#~/pages/notebookController/NotebookController'),
     },

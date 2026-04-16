@@ -1,0 +1,35 @@
+apiVersion: dashboard.example.io/v1alpha1
+kind: Widget
+metadata:
+  name: inference-logger
+  namespace: odh-dashboard
+  labels:
+    opendatahub.io/dashboard: 'true'
+  annotations:
+    opendatahub.io/display-name: Inference Logger
+    opendatahub.io/description: Captures and stores inference request/response logs for auditing
+    opendatahub.io/modified-date: '2026-04-05T12:00:00Z'
+  creationTimestamp: '2026-02-01T10:00:00Z'
+spec:
+  displayName: Inference Logger
+  description: Captures and stores inference request/response logs for auditing and debugging. Supports sampling, PII redaction, and compliance-ready export.
+  category: monitoring
+  version: 1.0.3
+  provider: Red Hat
+  icon: OutlinedFileAltIcon
+  enabled: true
+  config:
+    refreshInterval: 10
+    maxRetries: 2
+    timeout: 15s
+    endpoint: https://logging.example.com/api/v1/ingest
+    format: json
+  tags:
+    - logging
+    - inference
+    - auditing
+    - compliance
+status:
+  phase: Degraded
+  message: High latency detected on log ingestion endpoint
+  lastUpdated: '2026-04-16T06:30:00Z'

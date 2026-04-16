@@ -69,3 +69,10 @@ export const FeatureStoreModel: K8sModelCommon = {
   kind: 'FeatureStore',
   plural: 'featurestores',
 };
+
+export const WidgetModel: K8sModelCommon = {
+  apiVersion: 'v1alpha1',
+  apiGroup: 'dashboard.example.io',
+  kind: 'Widget',
+  plural: 'widgets',
+};

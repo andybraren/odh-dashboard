@@ -1,0 +1,78 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: widgets.dashboard.example.io
+spec:
+  group: dashboard.example.io
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                displayName:
+                  type: string
+                description:
+                  type: string
+                category:
+                  type: string
+                  enum: [visualization, data-processing, monitoring, integration]
+                version:
+                  type: string
+                provider:
+                  type: string
+                icon:
+                  type: string
+                enabled:
+                  type: boolean
+                config:
+                  type: object
+                  properties:
+                    refreshInterval:
+                      type: integer
+                    maxRetries:
+                      type: integer
+                    timeout:
+                      type: string
+                    endpoint:
+                      type: string
+                    format:
+                      type: string
+                      enum: [json, csv, parquet, table]
+                tags:
+                  type: array
+                  items:
+                    type: string
+            status:
+              type: object
+              properties:
+                phase:
+                  type: string
+                  enum: [Ready, Pending, Error, Degraded]
+                message:
+                  type: string
+                lastUpdated:
+                  type: string
+                  format: date-time
+      additionalPrinterColumns:
+        - name: Display Name
+          type: string
+          jsonPath: .spec.displayName
+        - name: Category
+          type: string
+          jsonPath: .spec.category
+        - name: Status
+          type: string
+          jsonPath: .status.phase
+  scope: Namespaced
+  names:
+    plural: widgets
+    singular: widget
+    kind: Widget
+    shortNames:
+      - wdg

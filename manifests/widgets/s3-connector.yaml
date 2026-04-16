@@ -1,0 +1,35 @@
+apiVersion: dashboard.example.io/v1alpha1
+kind: Widget
+metadata:
+  name: s3-connector
+  namespace: odh-dashboard
+  labels:
+    opendatahub.io/dashboard: 'true'
+  annotations:
+    opendatahub.io/display-name: S3 Connector
+    opendatahub.io/description: Object storage integration for S3-compatible endpoints
+    opendatahub.io/modified-date: '2026-04-14T09:20:00Z'
+  creationTimestamp: '2026-03-01T08:00:00Z'
+spec:
+  displayName: S3 Connector
+  description: Object storage integration for S3-compatible endpoints. Provides browse, upload, and download capabilities with server-side encryption support.
+  category: integration
+  version: 1.2.0
+  provider: AWS
+  icon: DatabaseIcon
+  enabled: false
+  config:
+    refreshInterval: 120
+    maxRetries: 3
+    timeout: 60s
+    endpoint: https://s3.us-east-1.amazonaws.com
+    format: csv
+  tags:
+    - storage
+    - s3
+    - integration
+    - data
+status:
+  phase: Pending
+  message: Waiting for credentials configuration
+  lastUpdated: '2026-04-15T22:00:00Z'
