@@ -1,0 +1,23 @@
+# NVIDIA NIM Account for NIM model serving integration.
+apiVersion: nim.opendatahub.io/v1
+kind: Account
+metadata:
+  name: odh-nim-account
+  namespace: opendatahub
+  creationTimestamp: "2025-11-01T09:00:00Z"
+spec:
+  apiKeySecret:
+    name: nim-api-key
+status:
+  nimConfig:
+    name: nvidia-nim-images-data
+  runtimeTemplate:
+    name: nvidia-nim-serving-template
+  nimPullSecret:
+    name: nvidia-nim-image-pull
+  conditions:
+    - type: AccountStatus
+      status: "True"
+      lastTransitionTime: "2025-11-01T09:05:00Z"
+      reason: AccountSuccessful
+      message: "reconciled successfully"

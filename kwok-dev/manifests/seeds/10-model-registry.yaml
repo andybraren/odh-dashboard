@@ -1,0 +1,66 @@
+# Model Registry instances.
+apiVersion: modelregistry.opendatahub.io/v1beta1
+kind: ModelRegistry
+metadata:
+  name: production-registry
+  namespace: odh-model-registries
+  annotations:
+    openshift.io/display-name: "Production Model Registry"
+    openshift.io/description: "Central registry for production-ready models"
+spec:
+  grpc:
+    port: 9090
+  rest:
+    port: 8080
+    serviceRoute: enabled
+  istio: {}
+  postgres:
+    host: model-registry-db.odh-model-registries.svc.cluster.local
+    port: 5432
+    database: model_registry
+    username: mlmduser
+    passwordSecret:
+      name: model-registry-db-credentials
+      key: database-password
+    skipDBCreation: false
+    sslMode: disable
+status:
+  conditions:
+    - type: Available
+      status: "True"
+      lastTransitionTime: "2025-11-01T10:00:00Z"
+      reason: DeploymentReady
+      message: "Model Registry is available"
+---
+apiVersion: modelregistry.opendatahub.io/v1beta1
+kind: ModelRegistry
+metadata:
+  name: staging-registry
+  namespace: odh-model-registries
+  annotations:
+    openshift.io/display-name: "Staging Model Registry"
+    openshift.io/description: "Registry for models in staging/validation"
+spec:
+  grpc:
+    port: 9090
+  rest:
+    port: 8080
+    serviceRoute: enabled
+  istio: {}
+  postgres:
+    host: staging-registry-db.odh-model-registries.svc.cluster.local
+    port: 5432
+    database: model_registry
+    username: mlmduser
+    passwordSecret:
+      name: staging-registry-db-credentials
+      key: database-password
+    skipDBCreation: false
+    sslMode: disable
+status:
+  conditions:
+    - type: Available
+      status: "True"
+      lastTransitionTime: "2025-10-15T08:00:00Z"
+      reason: DeploymentReady
+      message: "Model Registry is available"

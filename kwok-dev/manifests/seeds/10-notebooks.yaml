@@ -1,0 +1,190 @@
+# Workbench (Notebook) resources — one running, one stopped.
+apiVersion: kubeflow.org/v1
+kind: Notebook
+metadata:
+  name: fraud-analysis-workbench
+  namespace: fraud-detection
+  labels:
+    app: fraud-analysis-workbench
+    opendatahub.io/dashboard: "true"
+    opendatahub.io/odh-managed: "true"
+  annotations:
+    opendatahub.io/image-display-name: "Standard Data Science"
+    notebooks.kubeflow.org/last-activity: "2025-12-15T16:30:00Z"
+    notebooks.opendatahub.io/inject-auth: "true"
+    notebooks.opendatahub.io/last-image-selection: "s2i-generic-data-science-notebook:2024.2"
+    notebooks.opendatahub.io/last-size-selection: "Small"
+    opendatahub.io/user: "developer"
+    opendatahub.io/username: "developer"
+    openshift.io/display-name: "Fraud Analysis Workbench"
+    openshift.io/description: "Jupyter notebook for fraud detection feature engineering and model evaluation"
+  creationTimestamp: "2025-11-01T10:00:00Z"
+spec:
+  template:
+    spec:
+      containers:
+        - name: fraud-analysis-workbench
+          image: image-registry.openshift-image-registry.svc:5000/opendatahub/s2i-generic-data-science-notebook:2024.2
+          imagePullPolicy: Always
+          resources:
+            limits:
+              cpu: "2"
+              memory: 8Gi
+            requests:
+              cpu: "1"
+              memory: 4Gi
+          ports:
+            - containerPort: 8888
+              name: notebook-port
+              protocol: TCP
+          envFrom:
+            - secretRef:
+                name: aws-connection-default-s3
+          env:
+            - name: NOTEBOOK_ARGS
+              value: "--ServerApp.port=8888 --ServerApp.token='' --ServerApp.password='' --ServerApp.base_url=/notebook/fraud-detection/fraud-analysis-workbench"
+          volumeMounts:
+            - mountPath: /opt/app-root/src
+              name: fraud-analysis-workbench
+      volumes:
+        - name: fraud-analysis-workbench
+          persistentVolumeClaim:
+            claimName: fraud-analysis-workbench
+      tolerations:
+        - effect: NoSchedule
+          key: NotebooksOnlyChange
+          operator: Exists
+status:
+  conditions:
+    - lastProbeTime: "2025-12-15T16:30:00Z"
+      type: Running
+  containerState: {}
+  readyReplicas: 1
+---
+apiVersion: kubeflow.org/v1
+kind: Notebook
+metadata:
+  name: llm-eval-workbench
+  namespace: llm-serving
+  labels:
+    app: llm-eval-workbench
+    opendatahub.io/dashboard: "true"
+    opendatahub.io/odh-managed: "true"
+  annotations:
+    opendatahub.io/image-display-name: "PyTorch"
+    notebooks.opendatahub.io/inject-auth: "true"
+    notebooks.opendatahub.io/last-image-selection: "pytorch:2024.2"
+    notebooks.opendatahub.io/last-size-selection: "Medium"
+    opendatahub.io/user: "data-scientist"
+    opendatahub.io/username: "data-scientist"
+    openshift.io/display-name: "LLM Evaluation Workbench"
+    openshift.io/description: "Workbench for evaluating and benchmarking LLM model performance"
+    kubeflow-resource-stopped: "2025-12-14T22:00:00Z"
+  creationTimestamp: "2025-10-15T14:00:00Z"
+spec:
+  template:
+    spec:
+      containers:
+        - name: llm-eval-workbench
+          image: image-registry.openshift-image-registry.svc:5000/opendatahub/pytorch:2024.2
+          imagePullPolicy: Always
+          resources:
+            limits:
+              cpu: "4"
+              memory: 16Gi
+              nvidia.com/gpu: "1"
+            requests:
+              cpu: "2"
+              memory: 8Gi
+          ports:
+            - containerPort: 8888
+              name: notebook-port
+              protocol: TCP
+          envFrom:
+            - secretRef:
+                name: aws-connection-models
+          env:
+            - name: NOTEBOOK_ARGS
+              value: "--ServerApp.port=8888 --ServerApp.token='' --ServerApp.password='' --ServerApp.base_url=/notebook/llm-serving/llm-eval-workbench"
+          volumeMounts:
+            - mountPath: /opt/app-root/src
+              name: llm-eval-workbench
+      volumes:
+        - name: llm-eval-workbench
+          persistentVolumeClaim:
+            claimName: llm-eval-workbench
+      tolerations:
+        - effect: NoSchedule
+          key: NotebooksOnlyChange
+          operator: Exists
+status:
+  conditions:
+    - lastProbeTime: "2025-12-14T22:00:00Z"
+      message: Completed
+      reason: Completed
+      type: Terminated
+  containerState: {}
+  readyReplicas: 0
+---
+apiVersion: kubeflow.org/v1
+kind: Notebook
+metadata:
+  name: image-training-workbench
+  namespace: image-classification
+  labels:
+    app: image-training-workbench
+    opendatahub.io/dashboard: "true"
+    opendatahub.io/odh-managed: "true"
+  annotations:
+    opendatahub.io/image-display-name: "TensorFlow"
+    notebooks.kubeflow.org/last-activity: "2025-12-16T09:45:00Z"
+    notebooks.opendatahub.io/inject-auth: "true"
+    notebooks.opendatahub.io/last-image-selection: "tensorflow:2024.2"
+    notebooks.opendatahub.io/last-size-selection: "Large"
+    opendatahub.io/user: "ml-engineer"
+    opendatahub.io/username: "ml-engineer"
+    openshift.io/display-name: "Image Training Workbench"
+    openshift.io/description: "TensorFlow workbench for training image classification models"
+  creationTimestamp: "2025-09-20T08:30:00Z"
+spec:
+  template:
+    spec:
+      containers:
+        - name: image-training-workbench
+          image: image-registry.openshift-image-registry.svc:5000/opendatahub/tensorflow:2024.2
+          imagePullPolicy: Always
+          resources:
+            limits:
+              cpu: "8"
+              memory: 32Gi
+              nvidia.com/gpu: "2"
+            requests:
+              cpu: "4"
+              memory: 16Gi
+          ports:
+            - containerPort: 8888
+              name: notebook-port
+              protocol: TCP
+          envFrom:
+            - secretRef:
+                name: aws-connection-training-data
+          env:
+            - name: NOTEBOOK_ARGS
+              value: "--ServerApp.port=8888 --ServerApp.token='' --ServerApp.password='' --ServerApp.base_url=/notebook/image-classification/image-training-workbench"
+          volumeMounts:
+            - mountPath: /opt/app-root/src
+              name: image-training-workbench
+      volumes:
+        - name: image-training-workbench
+          persistentVolumeClaim:
+            claimName: image-training-workbench
+      tolerations:
+        - effect: NoSchedule
+          key: NotebooksOnlyChange
+          operator: Exists
+status:
+  conditions:
+    - lastProbeTime: "2025-12-16T09:45:00Z"
+      type: Running
+  containerState: {}
+  readyReplicas: 1

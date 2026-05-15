@@ -1,0 +1,163 @@
+# Kueue resources for distributed workloads and job scheduling.
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: ClusterQueue
+metadata:
+  name: gpu-cluster-queue
+spec:
+  namespaceSelector: {}
+  preemption:
+    reclaimWithinCohort: Any
+    withinClusterQueue: LowerPriority
+  resourceGroups:
+    - coveredResources:
+        - cpu
+        - memory
+        - nvidia.com/gpu
+      flavors:
+        - name: default-flavor
+          resources:
+            - name: cpu
+              nominalQuota: "64"
+            - name: memory
+              nominalQuota: 256Gi
+            - name: nvidia.com/gpu
+              nominalQuota: "8"
+---
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: ClusterQueue
+metadata:
+  name: cpu-cluster-queue
+spec:
+  namespaceSelector: {}
+  resourceGroups:
+    - coveredResources:
+        - cpu
+        - memory
+      flavors:
+        - name: default-flavor
+          resources:
+            - name: cpu
+              nominalQuota: "128"
+            - name: memory
+              nominalQuota: 512Gi
+---
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: LocalQueue
+metadata:
+  name: default-local-queue
+  namespace: fraud-detection
+  annotations:
+    kueue.x-k8s.io/default-queue: "true"
+spec:
+  clusterQueue: gpu-cluster-queue
+status:
+  admittedWorkloads: 2
+  pendingWorkloads: 1
+  reservingWorkloads: 0
+  conditions:
+    - type: Active
+      status: "True"
+      lastTransitionTime: "2025-11-01T12:00:00Z"
+      reason: Ready
+      message: "ClusterQueue gpu-cluster-queue exists"
+---
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: LocalQueue
+metadata:
+  name: default-local-queue
+  namespace: llm-serving
+  annotations:
+    kueue.x-k8s.io/default-queue: "true"
+spec:
+  clusterQueue: gpu-cluster-queue
+status:
+  admittedWorkloads: 1
+  pendingWorkloads: 0
+  reservingWorkloads: 0
+  conditions:
+    - type: Active
+      status: "True"
+      lastTransitionTime: "2025-11-01T12:00:00Z"
+      reason: Ready
+      message: "ClusterQueue gpu-cluster-queue exists"
+---
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: LocalQueue
+metadata:
+  name: default-local-queue
+  namespace: image-classification
+  annotations:
+    kueue.x-k8s.io/default-queue: "true"
+spec:
+  clusterQueue: cpu-cluster-queue
+status:
+  admittedWorkloads: 1
+  pendingWorkloads: 2
+  reservingWorkloads: 0
+  conditions:
+    - type: Active
+      status: "True"
+      lastTransitionTime: "2025-09-15T10:00:00Z"
+      reason: Ready
+      message: "ClusterQueue cpu-cluster-queue exists"
+---
+# Workloads tied to training jobs
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: Workload
+metadata:
+  name: trainjob-fraud-finetune-gpt2
+  namespace: fraud-detection
+  labels:
+    kueue.x-k8s.io/job-uid: "aaaabbbb-cccc-dddd-eeee-fraud-ft"
+spec:
+  queueName: default-local-queue
+  podSets:
+    - count: 2
+      name: node
+      template:
+        spec:
+          containers:
+            - name: node
+              resources:
+                requests:
+                  cpu: "2"
+                  memory: 8Gi
+                  nvidia.com/gpu: "1"
+status:
+  admission:
+    clusterQueue: gpu-cluster-queue
+  conditions:
+    - type: Admitted
+      status: "True"
+      lastTransitionTime: "2025-12-15T10:05:00Z"
+      reason: Admitted
+      message: "Admitted by gpu-cluster-queue"
+---
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: Workload
+metadata:
+  name: trainjob-resnet-training
+  namespace: image-classification
+  labels:
+    kueue.x-k8s.io/job-uid: "aaaabbbb-cccc-dddd-eeee-resnet-tr"
+spec:
+  queueName: default-local-queue
+  podSets:
+    - count: 4
+      name: node
+      template:
+        spec:
+          containers:
+            - name: node
+              resources:
+                requests:
+                  cpu: "4"
+                  memory: 16Gi
+                  nvidia.com/gpu: "2"
+status:
+  conditions:
+    - type: QuotaReserved
+      status: "False"
+      lastTransitionTime: "2025-12-16T08:00:00Z"
+      reason: Pending
+      message: "Waiting for resources in cpu-cluster-queue"

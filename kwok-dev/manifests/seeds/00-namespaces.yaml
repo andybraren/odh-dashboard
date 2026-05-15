@@ -12,3 +12,45 @@ metadata:
   name: openshift-console
   labels:
     kubernetes.io/metadata.name: openshift-console
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: odh-model-registries
+  labels:
+    opendatahub.io/dashboard: "true"
+    kubernetes.io/metadata.name: odh-model-registries
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: fraud-detection
+  labels:
+    opendatahub.io/dashboard: "true"
+    kubernetes.io/metadata.name: fraud-detection
+    opendatahub.io/nim-support: "true"
+  annotations:
+    openshift.io/display-name: "Fraud Detection"
+    openshift.io/description: "Credit card fraud detection using ML models"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: llm-serving
+  labels:
+    opendatahub.io/dashboard: "true"
+    kubernetes.io/metadata.name: llm-serving
+  annotations:
+    openshift.io/display-name: "LLM Serving"
+    openshift.io/description: "Large language model inference and serving"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: image-classification
+  labels:
+    opendatahub.io/dashboard: "true"
+    kubernetes.io/metadata.name: image-classification
+  annotations:
+    openshift.io/display-name: "Image Classification"
+    openshift.io/description: "Computer vision and image classification workloads"

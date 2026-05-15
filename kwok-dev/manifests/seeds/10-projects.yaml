@@ -1,6 +1,7 @@
 # Fake OpenShift Project resources that mirror the namespaces.
 # The opendatahub.io/dashboard label is required for projects to appear in
 # the "A.I. projects" filter (the default view on the Data Science Projects page).
+# status.phase: Active is required for the ProjectsContext to include the project.
 apiVersion: project.openshift.io/v1
 kind: Project
 metadata:
@@ -8,3 +9,54 @@ metadata:
   labels:
     opendatahub.io/dashboard: "true"
     kubernetes.io/metadata.name: opendatahub
+status:
+  phase: Active
+---
+apiVersion: project.openshift.io/v1
+kind: Project
+metadata:
+  name: odh-model-registries
+  labels:
+    opendatahub.io/dashboard: "true"
+    kubernetes.io/metadata.name: odh-model-registries
+status:
+  phase: Active
+---
+apiVersion: project.openshift.io/v1
+kind: Project
+metadata:
+  name: fraud-detection
+  labels:
+    opendatahub.io/dashboard: "true"
+    kubernetes.io/metadata.name: fraud-detection
+  annotations:
+    openshift.io/display-name: "Fraud Detection"
+    openshift.io/description: "Credit card fraud detection using ML models"
+status:
+  phase: Active
+---
+apiVersion: project.openshift.io/v1
+kind: Project
+metadata:
+  name: llm-serving
+  labels:
+    opendatahub.io/dashboard: "true"
+    kubernetes.io/metadata.name: llm-serving
+  annotations:
+    openshift.io/display-name: "LLM Serving"
+    openshift.io/description: "Large language model inference and serving"
+status:
+  phase: Active
+---
+apiVersion: project.openshift.io/v1
+kind: Project
+metadata:
+  name: image-classification
+  labels:
+    opendatahub.io/dashboard: "true"
+    kubernetes.io/metadata.name: image-classification
+  annotations:
+    openshift.io/display-name: "Image Classification"
+    openshift.io/description: "Computer vision and image classification workloads"
+status:
+  phase: Active

@@ -1,0 +1,277 @@
+# Model deployments in various states (Loaded, Loading, FailedToLoad).
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: fraud-model-v2
+  namespace: fraud-detection
+  labels:
+    name: fraud-model-v2
+    opendatahub.io/dashboard: "true"
+  annotations:
+    openshift.io/display-name: "Fraud Detection Model v2"
+    openshift.io/description: "XGBoost model for real-time credit card fraud detection"
+    serving.kserve.io/deploymentMode: RawDeployment
+    opendatahub.io/connections: aws-connection-default-s3
+    opendatahub.io/connection-path: models/fraud-v2/
+  creationTimestamp: "2025-11-20T09:15:00Z"
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 3
+    model:
+      modelFormat:
+        name: onnx
+        version: "1"
+      runtime: ovms-runtime
+      storage:
+        key: aws-connection-default-s3
+        path: models/fraud-v2/
+      resources:
+        limits:
+          cpu: "2"
+          memory: 8Gi
+        requests:
+          cpu: "1"
+          memory: 4Gi
+status:
+  url: https://fraud-model-v2-fraud-detection.apps.cluster.example.com
+  conditions:
+    - lastTransitionTime: "2025-11-20T09:18:00Z"
+      status: "True"
+      type: PredictorReady
+    - lastTransitionTime: "2025-11-20T09:18:00Z"
+      status: "True"
+      type: Ready
+  modelStatus:
+    copies:
+      failedCopies: 0
+      totalCopies: 1
+    states:
+      activeModelState: Loaded
+      targetModelState: Loaded
+    transitionStatus: UpToDate
+  address:
+    url: http://fraud-model-v2.fraud-detection.svc.cluster.local
+---
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: fraud-model-v1
+  namespace: fraud-detection
+  labels:
+    name: fraud-model-v1
+    opendatahub.io/dashboard: "true"
+  annotations:
+    openshift.io/display-name: "Fraud Detection Model v1 (Legacy)"
+    openshift.io/description: "Legacy logistic regression model — being replaced by v2"
+    serving.kserve.io/deploymentMode: RawDeployment
+    opendatahub.io/connections: aws-connection-default-s3
+    opendatahub.io/connection-path: models/fraud-v1/
+  creationTimestamp: "2025-06-10T14:22:00Z"
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 1
+    model:
+      modelFormat:
+        name: onnx
+        version: "1"
+      runtime: ovms-runtime
+      storage:
+        key: aws-connection-default-s3
+        path: models/fraud-v1/
+      resources:
+        limits:
+          cpu: "1"
+          memory: 4Gi
+        requests:
+          cpu: 500m
+          memory: 2Gi
+status:
+  url: https://fraud-model-v1-fraud-detection.apps.cluster.example.com
+  conditions:
+    - lastTransitionTime: "2025-06-10T14:25:00Z"
+      status: "True"
+      type: PredictorReady
+    - lastTransitionTime: "2025-06-10T14:25:00Z"
+      status: "True"
+      type: Ready
+  modelStatus:
+    copies:
+      failedCopies: 0
+      totalCopies: 1
+    states:
+      activeModelState: Loaded
+      targetModelState: Loaded
+    transitionStatus: UpToDate
+  address:
+    url: http://fraud-model-v1.fraud-detection.svc.cluster.local
+---
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: granite-8b-instruct
+  namespace: llm-serving
+  labels:
+    name: granite-8b-instruct
+    opendatahub.io/dashboard: "true"
+    networking.kserve.io/visibility: exposed
+  annotations:
+    openshift.io/display-name: "Granite 8B Instruct"
+    openshift.io/description: "IBM Granite 8B Code Instruct model for code generation"
+    serving.kserve.io/deploymentMode: RawDeployment
+    opendatahub.io/connections: aws-connection-models
+    opendatahub.io/connection-path: granite/granite-8b-code-instruct/
+  creationTimestamp: "2025-12-01T08:00:00Z"
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 2
+    model:
+      modelFormat:
+        name: pytorch
+      runtime: vllm-runtime
+      storage:
+        key: aws-connection-models
+        path: granite/granite-8b-code-instruct/
+      resources:
+        limits:
+          cpu: "4"
+          memory: 16Gi
+          nvidia.com/gpu: "1"
+        requests:
+          cpu: "2"
+          memory: 8Gi
+status:
+  url: https://granite-8b-instruct-llm-serving.apps.cluster.example.com
+  conditions:
+    - lastTransitionTime: "2025-12-01T08:10:00Z"
+      status: "True"
+      type: PredictorReady
+    - lastTransitionTime: "2025-12-01T08:10:00Z"
+      status: "True"
+      type: Ready
+  modelStatus:
+    copies:
+      failedCopies: 0
+      totalCopies: 1
+    states:
+      activeModelState: Loaded
+      targetModelState: Loaded
+    transitionStatus: UpToDate
+  address:
+    url: http://granite-8b-instruct.llm-serving.svc.cluster.local
+---
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: mistral-7b
+  namespace: llm-serving
+  labels:
+    name: mistral-7b
+    opendatahub.io/dashboard: "true"
+  annotations:
+    openshift.io/display-name: "Mistral 7B v0.3"
+    openshift.io/description: "Mistral 7B general-purpose instruct model"
+    serving.kserve.io/deploymentMode: RawDeployment
+    opendatahub.io/connections: aws-connection-models
+    opendatahub.io/connection-path: mistral/mistral-7b-instruct-v0.3/
+  creationTimestamp: "2025-12-10T15:30:00Z"
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 1
+    model:
+      modelFormat:
+        name: pytorch
+      runtime: tgis-runtime
+      storage:
+        key: aws-connection-models
+        path: mistral/mistral-7b-instruct-v0.3/
+      resources:
+        limits:
+          cpu: "4"
+          memory: 16Gi
+          nvidia.com/gpu: "1"
+        requests:
+          cpu: "2"
+          memory: 8Gi
+status:
+  conditions:
+    - lastTransitionTime: "2025-12-10T15:35:00Z"
+      status: "False"
+      type: PredictorReady
+    - lastTransitionTime: "2025-12-10T15:35:00Z"
+      status: "False"
+      type: Ready
+  modelStatus:
+    copies:
+      failedCopies: 0
+      totalCopies: 0
+    lastFailureInfo:
+      message: "Waiting for runtime Pod to become available"
+      modelRevisionName: "mistral-7b__isvc-abc123"
+      reason: ""
+      location: ""
+      time: ""
+    states:
+      activeModelState: ""
+      targetModelState: Loading
+    transitionStatus: InProgress
+---
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: resnet50
+  namespace: image-classification
+  labels:
+    name: resnet50
+    opendatahub.io/dashboard: "true"
+  annotations:
+    openshift.io/display-name: "ResNet-50 ImageNet"
+    openshift.io/description: "ResNet-50 model for image classification on ImageNet"
+    serving.kserve.io/deploymentMode: RawDeployment
+    opendatahub.io/connections: aws-connection-training-data
+    opendatahub.io/connection-path: models/resnet50/
+  creationTimestamp: "2025-10-05T11:00:00Z"
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 1
+    model:
+      modelFormat:
+        name: openvino_ir
+        version: opset1
+      runtime: ovms-runtime-imgcls
+      storage:
+        key: aws-connection-training-data
+        path: models/resnet50/
+      resources:
+        limits:
+          cpu: "2"
+          memory: 4Gi
+        requests:
+          cpu: "1"
+          memory: 2Gi
+status:
+  conditions:
+    - lastTransitionTime: "2025-10-05T11:10:00Z"
+      status: "False"
+      type: PredictorReady
+    - lastTransitionTime: "2025-10-05T11:10:00Z"
+      status: "False"
+      type: Ready
+  modelStatus:
+    copies:
+      failedCopies: 1
+      totalCopies: 1
+    lastFailureInfo:
+      message: "Failed to pull model from storage: AccessDenied"
+      modelRevisionName: "resnet50__isvc-def789"
+      reason: "ModelLoadFailed"
+      location: ""
+      time: "2025-10-05T11:10:00Z"
+    states:
+      activeModelState: FailedToLoad
+      targetModelState: ""
+    transitionStatus: BlockedByFailedLoad

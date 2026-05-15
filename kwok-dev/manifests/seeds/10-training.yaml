@@ -1,0 +1,265 @@
+# Training runtimes and training jobs in various states.
+apiVersion: trainer.kubeflow.org/v1alpha1
+kind: ClusterTrainingRuntime
+metadata:
+  name: training-cuda128-torch28-py312
+  labels:
+    app.kubernetes.io/component: controller
+    app.kubernetes.io/name: trainer
+    trainer.kubeflow.org/framework: torch
+  creationTimestamp: "2025-11-05T14:36:39Z"
+spec:
+  mlPolicy:
+    numNodes: 1
+    torch:
+      numProcPerNode: auto
+  template:
+    spec:
+      replicatedJobs:
+        - groupName: default
+          name: node
+          replicas: 1
+          template:
+            metadata:
+              labels:
+                trainer.kubeflow.org/trainjob-ancestor-step: trainer
+            spec:
+              template:
+                metadata: {}
+                spec:
+                  containers:
+                    - image: quay.io/rhoai/odh-training-cuda128-torch28-py312-rhel9:rhoai-3.0
+                      name: node
+                      resources: {}
+---
+apiVersion: trainer.kubeflow.org/v1alpha1
+kind: ClusterTrainingRuntime
+metadata:
+  name: training-cuda121-torch24-py311
+  labels:
+    app.kubernetes.io/component: controller
+    app.kubernetes.io/name: trainer
+    trainer.kubeflow.org/framework: torch
+  creationTimestamp: "2025-09-01T10:00:00Z"
+spec:
+  mlPolicy:
+    numNodes: 1
+    torch:
+      numProcPerNode: 1
+  template:
+    spec:
+      replicatedJobs:
+        - groupName: default
+          name: node
+          replicas: 1
+          template:
+            metadata:
+              labels:
+                trainer.kubeflow.org/trainjob-ancestor-step: trainer
+            spec:
+              template:
+                metadata: {}
+                spec:
+                  containers:
+                    - image: quay.io/rhoai/odh-training-cuda121-torch24-py311-rhel9:rhoai-2.16
+                      name: node
+                      resources: {}
+---
+# Running training job
+apiVersion: trainer.kubeflow.org/v1alpha1
+kind: TrainJob
+metadata:
+  name: fraud-finetune-gpt2
+  namespace: fraud-detection
+  uid: aaaabbbb-cccc-dddd-eeee-fraud-ft
+  creationTimestamp: "2025-12-15T10:00:00Z"
+  labels:
+    kueue.x-k8s.io/queue-name: default-local-queue
+    app.kubernetes.io/name: train-job
+    app.kubernetes.io/component: training
+  annotations:
+    opendatahub.io/display-name: "Fraud GPT-2 Fine-tune"
+    trainer.kubeflow.org/trainer-status: '{"progressPercentage":64,"estimatedRemainingSeconds":1800,"currentStep":3000,"totalSteps":4690,"currentEpoch":3,"totalEpochs":5,"trainMetrics":{"loss":0.2344,"accuracy":0.8994},"evalMetrics":null,"lastUpdatedTime":"2025-12-15T11:00:00Z"}'
+spec:
+  runtimeRef:
+    apiGroup: trainer.kubeflow.org
+    kind: ClusterTrainingRuntime
+    name: training-cuda128-torch28-py312
+  trainer:
+    numNodes: 2
+    numProcPerNode: 1
+    resourcesPerNode:
+      limits:
+        nvidia.com/gpu: 1
+        cpu: "2"
+        memory: 8Gi
+      requests:
+        cpu: "1"
+        memory: 4Gi
+status:
+  conditions:
+    - type: Created
+      status: "True"
+      lastTransitionTime: "2025-12-15T10:00:00Z"
+      reason: TrainJobCreated
+      message: "TrainJob fraud-finetune-gpt2 is created."
+    - type: Running
+      status: "True"
+      lastTransitionTime: "2025-12-15T10:02:00Z"
+      reason: TrainJobRunning
+      message: "TrainJob fraud-finetune-gpt2 is running."
+  jobsStatus:
+    - name: node
+      active: 2
+      succeeded: 0
+      failed: 0
+      ready: 2
+      suspended: 0
+---
+# Succeeded training job
+apiVersion: trainer.kubeflow.org/v1alpha1
+kind: TrainJob
+metadata:
+  name: fraud-baseline-xgboost
+  namespace: fraud-detection
+  uid: aaaabbbb-cccc-dddd-eeee-fraud-xg
+  creationTimestamp: "2025-12-10T08:00:00Z"
+  labels:
+    kueue.x-k8s.io/queue-name: default-local-queue
+    app.kubernetes.io/name: train-job
+    app.kubernetes.io/component: training
+  annotations:
+    opendatahub.io/display-name: "Fraud Baseline XGBoost"
+    trainer.kubeflow.org/trainer-status: '{"progressPercentage":100,"estimatedRemainingSeconds":0,"currentStep":1000,"totalSteps":1000,"currentEpoch":10,"totalEpochs":10,"trainMetrics":{"loss":0.0821,"accuracy":0.9712},"evalMetrics":{"eval_loss":0.0945,"eval_accuracy":0.9656},"lastUpdatedTime":"2025-12-10T12:30:00Z"}'
+spec:
+  runtimeRef:
+    apiGroup: trainer.kubeflow.org
+    kind: ClusterTrainingRuntime
+    name: training-cuda121-torch24-py311
+  trainer:
+    numNodes: 1
+    numProcPerNode: 1
+    resourcesPerNode:
+      limits:
+        nvidia.com/gpu: 1
+        cpu: "4"
+        memory: 16Gi
+      requests:
+        cpu: "2"
+        memory: 8Gi
+status:
+  conditions:
+    - type: Created
+      status: "True"
+      lastTransitionTime: "2025-12-10T08:00:00Z"
+      reason: TrainJobCreated
+      message: "TrainJob fraud-baseline-xgboost is created."
+    - type: Succeeded
+      status: "True"
+      lastTransitionTime: "2025-12-10T12:30:00Z"
+      reason: TrainJobSucceeded
+      message: "TrainJob fraud-baseline-xgboost has succeeded."
+  jobsStatus:
+    - name: node
+      active: 0
+      succeeded: 1
+      failed: 0
+      ready: 0
+      suspended: 0
+---
+# Failed training job
+apiVersion: trainer.kubeflow.org/v1alpha1
+kind: TrainJob
+metadata:
+  name: resnet-training-run1
+  namespace: image-classification
+  uid: aaaabbbb-cccc-dddd-eeee-resnet-tr
+  creationTimestamp: "2025-12-16T08:00:00Z"
+  labels:
+    kueue.x-k8s.io/queue-name: default-local-queue
+    app.kubernetes.io/name: train-job
+    app.kubernetes.io/component: training
+  annotations:
+    opendatahub.io/display-name: "ResNet-50 Training Run 1"
+    trainer.kubeflow.org/trainer-status: '{"progressPercentage":23,"estimatedRemainingSeconds":0,"currentStep":230,"totalSteps":1000,"currentEpoch":2,"totalEpochs":10,"trainMetrics":{"loss":1.456,"accuracy":0.3201},"evalMetrics":null,"lastUpdatedTime":"2025-12-16T09:15:00Z"}'
+spec:
+  runtimeRef:
+    apiGroup: trainer.kubeflow.org
+    kind: ClusterTrainingRuntime
+    name: training-cuda128-torch28-py312
+  trainer:
+    numNodes: 4
+    numProcPerNode: 1
+    resourcesPerNode:
+      limits:
+        nvidia.com/gpu: 2
+        cpu: "4"
+        memory: 16Gi
+      requests:
+        cpu: "2"
+        memory: 8Gi
+status:
+  conditions:
+    - type: Created
+      status: "True"
+      lastTransitionTime: "2025-12-16T08:00:00Z"
+      reason: TrainJobCreated
+      message: "TrainJob resnet-training-run1 is created."
+    - type: Failed
+      status: "True"
+      lastTransitionTime: "2025-12-16T09:15:00Z"
+      reason: TrainJobFailed
+      message: "TrainJob resnet-training-run1 has failed: OOMKilled on node-2."
+  jobsStatus:
+    - name: node
+      active: 0
+      succeeded: 0
+      failed: 1
+      ready: 0
+      suspended: 0
+---
+# Queued/suspended training job
+apiVersion: trainer.kubeflow.org/v1alpha1
+kind: TrainJob
+metadata:
+  name: resnet-training-run2
+  namespace: image-classification
+  uid: aaaabbbb-cccc-dddd-eeee-resnet-r2
+  creationTimestamp: "2025-12-16T10:00:00Z"
+  labels:
+    kueue.x-k8s.io/queue-name: default-local-queue
+    app.kubernetes.io/name: train-job
+    app.kubernetes.io/component: training
+  annotations:
+    opendatahub.io/display-name: "ResNet-50 Training Run 2"
+spec:
+  runtimeRef:
+    apiGroup: trainer.kubeflow.org
+    kind: ClusterTrainingRuntime
+    name: training-cuda128-torch28-py312
+  suspend: true
+  trainer:
+    numNodes: 4
+    numProcPerNode: 1
+    resourcesPerNode:
+      limits:
+        nvidia.com/gpu: 2
+        cpu: "4"
+        memory: 16Gi
+      requests:
+        cpu: "2"
+        memory: 8Gi
+status:
+  conditions:
+    - type: Created
+      status: "True"
+      lastTransitionTime: "2025-12-16T10:00:00Z"
+      reason: TrainJobCreated
+      message: "TrainJob resnet-training-run2 is created."
+  jobsStatus:
+    - name: node
+      active: 0
+      succeeded: 0
+      failed: 0
+      ready: 0
+      suspended: 4

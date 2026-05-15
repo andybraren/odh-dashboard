@@ -1,0 +1,115 @@
+# DataSciencePipelinesApplication instances and their Routes.
+apiVersion: datasciencepipelinesapplications.opendatahub.io/v1
+kind: DataSciencePipelinesApplication
+metadata:
+  name: dspa
+  namespace: fraud-detection
+  creationTimestamp: "2025-11-01T12:00:00Z"
+spec:
+  dspVersion: v2
+  apiServer:
+    enableSamplePipeline: false
+    cacheEnabled: true
+  database:
+    mariaDB:
+      pipelineDBName: mlpipeline
+      username: mlpipeline
+  objectStorage:
+    externalStorage:
+      region: us-east-1
+      bucket: pipeline-artifacts
+      host: s3.amazonaws.com
+      port: ""
+      s3CredentialsSecret:
+        accessKey: AWS_ACCESS_KEY_ID
+        secretKey: AWS_SECRET_ACCESS_KEY
+        secretName: aws-connection-pipeline-artifacts
+      scheme: https
+  persistenceAgent:
+    deploy: true
+    numWorkers: 2
+status:
+  conditions:
+    - lastTransitionTime: "2025-11-01T12:05:00Z"
+      message: ""
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: APIServerReady
+    - lastTransitionTime: "2025-11-01T12:05:00Z"
+      message: ""
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Ready
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ds-pipeline-dspa
+  namespace: fraud-detection
+  labels:
+    app: ds-pipeline-dspa
+  annotations:
+    openshift.io/host.generated: "true"
+spec:
+  host: ds-pipeline-dspa-fraud-detection.apps.cluster.example.com
+  to:
+    kind: Service
+    name: ds-pipeline-dspa
+    weight: 100
+  port:
+    targetPort: oauth-proxy
+  tls:
+    termination: reencrypt
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+status:
+  ingress:
+    - host: ds-pipeline-dspa-fraud-detection.apps.cluster.example.com
+      routerName: default
+      conditions:
+        - type: Admitted
+          status: "True"
+          lastTransitionTime: "2025-11-01T12:05:00Z"
+      wildcardPolicy: None
+---
+apiVersion: datasciencepipelinesapplications.opendatahub.io/v1
+kind: DataSciencePipelinesApplication
+metadata:
+  name: dspa
+  namespace: image-classification
+  creationTimestamp: "2025-09-15T10:00:00Z"
+spec:
+  dspVersion: v2
+  apiServer:
+    enableSamplePipeline: false
+    cacheEnabled: true
+  database:
+    mariaDB:
+      pipelineDBName: mlpipeline
+      username: mlpipeline
+  objectStorage:
+    externalStorage:
+      region: us-west-2
+      bucket: imagenet-pipeline-data
+      host: s3.amazonaws.com
+      port: ""
+      s3CredentialsSecret:
+        accessKey: AWS_ACCESS_KEY_ID
+        secretKey: AWS_SECRET_ACCESS_KEY
+        secretName: aws-connection-training-data
+      scheme: https
+  persistenceAgent:
+    deploy: true
+    numWorkers: 2
+status:
+  conditions:
+    - lastTransitionTime: "2025-09-15T10:05:00Z"
+      message: "Waiting for database connection"
+      reason: Initializing
+      status: "False"
+      type: APIServerReady
+    - lastTransitionTime: "2025-09-15T10:05:00Z"
+      message: "Pipeline server is initializing"
+      reason: Initializing
+      status: "False"
+      type: Ready

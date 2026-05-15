@@ -65,6 +65,9 @@ function startWatch() {
                   'opendatahub.io/dashboard': 'true',
                 },
               },
+              status: {
+                phase: 'Active',
+              },
             },
           );
         } catch (e) {

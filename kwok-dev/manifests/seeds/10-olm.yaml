@@ -1,0 +1,53 @@
+# OLM Subscription and ClusterServiceVersion to simulate installed operators.
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: rhods-operator
+  namespace: opendatahub
+spec:
+  channel: stable
+  installPlanApproval: Automatic
+  name: rhods-operator
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  startingCSV: rhods-operator.v2.18.0
+status:
+  currentCSV: rhods-operator.v2.18.0
+  installedCSV: rhods-operator.v2.18.0
+  state: AtLatestKnown
+  conditions:
+    - type: CatalogSourcesUnhealthy
+      status: "False"
+      reason: AllCatalogSourcesHealthy
+      lastTransitionTime: "2025-11-01T08:00:00Z"
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: ClusterServiceVersion
+metadata:
+  name: rhods-operator.v2.18.0
+  namespace: opendatahub
+  annotations:
+    operatorframework.io/suggested-namespace: opendatahub
+spec:
+  displayName: Red Hat OpenShift AI
+  version: 2.18.0
+  replaces: rhods-operator.v2.17.0
+  description: "Red Hat OpenShift AI (RHOAI) provides a platform for data scientists and developers to build, train, and deploy AI/ML models."
+  install:
+    strategy: deployment
+  maturity: stable
+  provider:
+    name: Red Hat
+  maintainers:
+    - name: Red Hat
+      email: support@redhat.com
+status:
+  phase: Succeeded
+  reason: InstallSucceeded
+  message: "install strategy completed with no errors"
+  conditions:
+    - type: Succeeded
+      status: "True"
+      reason: InstallSucceeded
+      message: "install strategy completed with no errors"
+      lastTransitionTime: "2025-11-01T08:05:00Z"

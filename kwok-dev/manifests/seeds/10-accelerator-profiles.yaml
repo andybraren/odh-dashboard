@@ -1,0 +1,34 @@
+# AcceleratorProfile resources (legacy, being replaced by HardwareProfiles).
+apiVersion: dashboard.opendatahub.io/v1
+kind: AcceleratorProfile
+metadata:
+  name: nvidia-gpu-a100
+  namespace: opendatahub
+  annotations:
+    opendatahub.io/display-name: "NVIDIA A100 GPU"
+    opendatahub.io/description: "NVIDIA A100 Tensor Core GPU for high-performance AI training and inference"
+spec:
+  displayName: "NVIDIA A100 GPU"
+  identifier: nvidia.com/gpu
+  enabled: true
+  tolerations:
+    - key: nvidia.com/gpu
+      operator: Exists
+      effect: NoSchedule
+---
+apiVersion: dashboard.opendatahub.io/v1
+kind: AcceleratorProfile
+metadata:
+  name: nvidia-gpu-t4
+  namespace: opendatahub
+  annotations:
+    opendatahub.io/display-name: "NVIDIA T4 GPU"
+    opendatahub.io/description: "NVIDIA T4 GPU for cost-effective inference workloads"
+spec:
+  displayName: "NVIDIA T4 GPU"
+  identifier: nvidia.com/gpu
+  enabled: true
+  tolerations:
+    - key: nvidia.com/gpu
+      operator: Exists
+      effect: NoSchedule

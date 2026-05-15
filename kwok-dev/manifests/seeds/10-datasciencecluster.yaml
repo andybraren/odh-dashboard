@@ -40,6 +40,7 @@ status:
       managementState: Managed
     workbenches:
       managementState: Managed
+      workbenchNamespace: opendatahub
     aipipelines:
       managementState: Managed
     kserve:
@@ -54,8 +55,10 @@ status:
       managementState: Managed
     modelregistry:
       managementState: Managed
+      registriesNamespace: odh-model-registries
     kueue:
       managementState: Managed
+      defaultLocalQueueName: default-local-queue
     trainingoperator:
       managementState: Managed
     trainer:
@@ -68,3 +71,7 @@ status:
     modelmeshserving: true
     ray: true
     codeflare: true
+    modelregistry: true
+    kueue: true
+    trainingoperator: true
+    trainer: true

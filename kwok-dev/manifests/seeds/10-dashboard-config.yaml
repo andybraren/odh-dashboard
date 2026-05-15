@@ -39,9 +39,9 @@ spec:
     disableNIMModelServing: false
     disableAdminConnectionTypes: false
     disableFeatureStore: false
-    disableFineTuning: true
-    disableKueue: true
-    disableLMEval: true
+    disableFineTuning: false
+    disableKueue: false
+    disableLMEval: false
     # Gen AI Studio & related features
     genAiStudio: true
     modelAsService: true

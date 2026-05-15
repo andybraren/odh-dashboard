@@ -1,0 +1,124 @@
+# Routes for notebook workbenches and model serving endpoints.
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: fraud-analysis-workbench
+  namespace: fraud-detection
+  labels:
+    notebook-name: fraud-analysis-workbench
+  annotations:
+    openshift.io/host.generated: "true"
+spec:
+  host: fraud-analysis-workbench-fraud-detection.apps.cluster.example.com
+  to:
+    kind: Service
+    name: fraud-analysis-workbench-tls
+    weight: 100
+  port:
+    targetPort: oauth-proxy
+  tls:
+    termination: reencrypt
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+status:
+  ingress:
+    - host: fraud-analysis-workbench-fraud-detection.apps.cluster.example.com
+      routerName: default
+      conditions:
+        - type: Admitted
+          status: "True"
+          lastTransitionTime: "2025-11-01T10:01:00Z"
+      wildcardPolicy: None
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: image-training-workbench
+  namespace: image-classification
+  labels:
+    notebook-name: image-training-workbench
+  annotations:
+    openshift.io/host.generated: "true"
+spec:
+  host: image-training-workbench-image-classification.apps.cluster.example.com
+  to:
+    kind: Service
+    name: image-training-workbench-tls
+    weight: 100
+  port:
+    targetPort: oauth-proxy
+  tls:
+    termination: reencrypt
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+status:
+  ingress:
+    - host: image-training-workbench-image-classification.apps.cluster.example.com
+      routerName: default
+      conditions:
+        - type: Admitted
+          status: "True"
+          lastTransitionTime: "2025-09-20T08:31:00Z"
+      wildcardPolicy: None
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: fraud-model-v2
+  namespace: fraud-detection
+  labels:
+    inferenceservice-name: fraud-model-v2
+  annotations:
+    openshift.io/host.generated: "true"
+spec:
+  host: fraud-model-v2-fraud-detection.apps.cluster.example.com
+  to:
+    kind: Service
+    name: fraud-model-v2-serving
+    weight: 100
+  port:
+    targetPort: https
+  tls:
+    termination: reencrypt
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+status:
+  ingress:
+    - host: fraud-model-v2-fraud-detection.apps.cluster.example.com
+      routerName: default
+      conditions:
+        - type: Admitted
+          status: "True"
+          lastTransitionTime: "2025-11-20T09:18:00Z"
+      wildcardPolicy: None
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: granite-8b-instruct
+  namespace: llm-serving
+  labels:
+    inferenceservice-name: granite-8b-instruct
+  annotations:
+    openshift.io/host.generated: "true"
+spec:
+  host: granite-8b-instruct-llm-serving.apps.cluster.example.com
+  to:
+    kind: Service
+    name: granite-8b-instruct-serving
+    weight: 100
+  port:
+    targetPort: https
+  tls:
+    termination: reencrypt
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+status:
+  ingress:
+    - host: granite-8b-instruct-llm-serving.apps.cluster.example.com
+      routerName: default
+      conditions:
+        - type: Admitted
+          status: "True"
+          lastTransitionTime: "2025-12-01T08:10:00Z"
+      wildcardPolicy: None
